@@ -1,0 +1,4 @@
+services:
+  ocean-rust:
+    image: ghcr.io/giakhnhvu/ocean-rust:${IMAGE_TAG:-latest}
+    restart: unless-stopped
