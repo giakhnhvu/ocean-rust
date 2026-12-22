@@ -1,7 +1,7 @@
 use std::env;
 
 use serenity::async_trait;
-use serenity::all::{Client, Context, EventHandler, GatewayIntents, Message, Ready};
+use serenity::all::{Client, Context, EventHandler, GatewayIntents, Message, VoiceState};
 
 use super::events;
 
@@ -9,12 +9,11 @@ struct Handler;
 
 #[async_trait]
 impl EventHandler for Handler {
-  async fn message(&self, _: Context, msg: Message) {
-    events::message::on_message(msg).await;
+  async fn message(&self, ctx: Context, msg: Message) {
+    events::message::message(ctx, msg).await;
   }
-
-  async fn ready(&self, _: Context, ready: Ready) {
-    events::ready::on_ready(ready).await;
+  async fn voice_state_update(&self, ctx: Context, old: Option<VoiceState>, new: VoiceState) {
+    events::voice_state_update::voice_state_update(ctx, old, new).await;
   }
 }
 

@@ -1,6 +1,6 @@
-use serenity::all::{Message, MessageType};
+use serenity::all::{Context, Message, MessageType};
 
-pub async fn on_message(msg: Message) {
+pub async fn message(_ctx: Context, msg: Message) {
   if msg.author.bot
     || msg.kind != MessageType::Regular
     || msg.webhook_id.is_some()
