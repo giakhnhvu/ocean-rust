@@ -1,11 +1,9 @@
+use std::collections::HashMap;
+
 mod common;
 mod database;
 mod discord;
 mod feature;
-
-use common::logger::init_logger;
-use feature::temp_voice::repository::init_temp_voice;
-
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -15,9 +13,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     Err(e) => return Err(e.into()),
   }
 
-  let _guard = init_logger();
+  let _guard = common::logger::init_logger();
 
-  init_temp_voice().await;
+  feature::temp_voice::init::initialize().await?;
 
   discord::client::connect().await?;
 

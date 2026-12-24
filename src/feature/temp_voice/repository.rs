@@ -27,19 +27,18 @@ pub(super) async fn remove_trigger_voice(trigger_voice: u64) {
     .remove(&trigger_voice);
 }
 
-static TEMP_VOICE_CACHE: OnceLock<MultiplexedConnection> = OnceLock::new();
+static TEMP_VOICE_REDIS: OnceLock<MultiplexedConnection> = OnceLock::new();
 
 pub async fn init_temp_voice() {
   let client: MultiplexedConnection = create_redis_client(0).await
     .expect("Failed to create Redis client");
 
-  TEMP_VOICE_CACHE.set(client)
-
+  TEMP_VOICE_REDIS.set(client)
     .expect("Failed to set Redis client");
 }
 
 pub(super) async fn set_voice_pref(user_id: u64, name: String) -> bool {
-  let Some(mut conn) = TEMP_VOICE_CACHE.get().cloned() else {
+  let Some(mut conn) = TEMP_VOICE_REDIS.get().cloned() else {
     warn!("Temp voice Redis connection is not initialized");
     return false;
   };
@@ -59,7 +58,7 @@ pub(super) async fn set_voice_pref(user_id: u64, name: String) -> bool {
 }
 
 pub(super) async fn get_voice_pref(user_id: u64) -> Option<String> {
-  let Some(mut conn) = TEMP_VOICE_CACHE.get().cloned() else {
+  let Some(mut conn) = TEMP_VOICE_REDIS.get().cloned() else {
     warn!("Temp voice Redis connection is not initialized");
     return None;
   };
@@ -78,7 +77,7 @@ pub(super) async fn get_voice_pref(user_id: u64) -> Option<String> {
 }
 
 pub(super) async fn set_temp_voice(channel_id: u64, user_id: u64) -> bool {
-  let Some(mut conn) = TEMP_VOICE_CACHE.get().cloned() else {
+  let Some(mut conn) = TEMP_VOICE_REDIS.get().cloned() else {
     warn!("Temp voice Redis connection is not initialized");
     return false;
   };
@@ -98,7 +97,7 @@ pub(super) async fn set_temp_voice(channel_id: u64, user_id: u64) -> bool {
 }
 
 pub(super) async fn get_temp_voice(channel_id: u64) -> Option<u64> {
-  let Some(mut conn) = TEMP_VOICE_CACHE.get().cloned() else {
+  let Some(mut conn) = TEMP_VOICE_REDIS.get().cloned() else {
     warn!("Temp voice Redis connection is not initialized");
     return None;
   };
@@ -117,7 +116,7 @@ pub(super) async fn get_temp_voice(channel_id: u64) -> Option<u64> {
 }
 
 pub(super) async fn remove_temp_voice(channel_id: u64) -> bool {
-  let Some(mut conn) = TEMP_VOICE_CACHE.get().cloned() else {
+  let Some(mut conn) = TEMP_VOICE_REDIS.get().cloned() else {
     warn!("Temp voice Redis connection is not initialized");
     return false;
   };

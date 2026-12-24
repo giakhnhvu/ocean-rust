@@ -54,10 +54,10 @@ pub async fn delete_temp_voice(ctx: &Context, old: &Option<VoiceState>) {
 
   if let Err(error) = channel_id.delete(&ctx.http).await {
     error!(
-            channel_id = id,
-            error = %error,
-            "Failed to delete temporary voice channel"
-        );
+      channel_id = id,
+      error = %error,
+      "Failed to delete temporary voice channel"
+    );
 
     DELETING_CHANNELS.lock().await.remove(&id);
     return;
@@ -65,9 +65,9 @@ pub async fn delete_temp_voice(ctx: &Context, old: &Option<VoiceState>) {
 
   if !repository::remove_temp_voice(id).await {
     warn!(
-            channel_id = id,
-            "Channel deleted but Redis registration could not be removed"
-        );
+      channel_id = id,
+      "Channel deleted but Redis registration could not be removed"
+    );
   }
 
   DELETING_CHANNELS.lock().await.remove(&id);

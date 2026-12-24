@@ -3,9 +3,12 @@ use serenity::all::{
   VoiceState,
   ChannelId,
   ChannelType,
-  CreateChannel
+  CreateChannel,
 };
-use tracing::error;
+use tracing::{
+  warn,
+  error,
+};
 use super::repository;
 
 pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
@@ -22,7 +25,7 @@ pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
   let member = match guild_id.member(&ctx.http, user_id).await {
     Ok(member) => member,
     Err(error) => {
-      tracing::warn!(
+      warn!(
         user_id = user_id.get(),
         error = %error,
         "Failed to retrieve guild member"
@@ -32,10 +35,11 @@ pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
   };
 
   let name = repository::get_voice_pref(user_id.get()).await
-    .or_else(|| member.nick.clone())
-    .unwrap_or_else(|| member.user.global_name
-      .clone()
-      .unwrap_or_else(|| member.user.name.clone()));
+    .or_else(|| member.nick)
+    .unwrap_or_else(|| {
+      member.user.global_name
+        .unwrap_or_else(|| member.user.name)
+    });
 
   let channel = match guild_id.create_channel(
     &ctx.http,
