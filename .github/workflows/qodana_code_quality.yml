@@ -28,6 +28,7 @@ jobs:
         uses: JetBrains/qodana-action@v2026.3
         with:
           pr-mode: false
+          args: -u root
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN_1718458151 }}
           QODANA_ENDPOINT: 'https://qodana.cloud'
