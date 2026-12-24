@@ -1,5 +1,4 @@
 use std::env;
-
 use tracing_subscriber::layer::Layer;
 use tracing_appender::non_blocking::WorkerGuard;
 use tracing_subscriber::{

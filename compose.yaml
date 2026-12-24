@@ -1,4 +1,44 @@
 services:
+  redis:
+    image: redis:8-trixie
+    restart: unless-stopped
+    command: [ "redis-server", "/etc/redis/redis.conf" ]
+    volumes:
+      - "./infra/redis/redis.conf:/etc/redis/redis.conf:ro"
+      - "./infra/redis/users.acl:/etc/redis/users.acl:ro"
+      - redis_data:/data
+    environment:
+      - REDISCLI_AUTH=${REDIS_PASS}
+    healthcheck:
+      test: [ "CMD-SHELL", "redis-cli --user ${REDIS_USER:-default} ping | grep -q PONG" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks:
+      - backend-internal
+
   ocean-rust:
     image: ghcr.io/giakhnhvu/ocean-rust:${IMAGE_TAG:-latest}
+    env_file: app.env
     restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./config:/app/config
+      - ./logs:/app/logs
+    networks: [ "backend-internal" ]
+
+
+volumes:
+  redis_data:
+
+networks:
+  backend-internal:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+          gateway: 172.28.0.1

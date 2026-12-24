@@ -1,8 +1,6 @@
 use std::env;
-
 use serenity::async_trait;
-use serenity::all::{Client, Context, EventHandler, GatewayIntents, Message, VoiceState};
-
+use serenity::all::{Client, GatewayIntents, EventHandler, Context, Message, VoiceState, GuildChannel};
 use super::events;
 
 struct Handler;
@@ -12,15 +10,17 @@ impl EventHandler for Handler {
   async fn message(&self, ctx: Context, msg: Message) {
     events::message::message(ctx, msg).await;
   }
+
   async fn voice_state_update(&self, ctx: Context, old: Option<VoiceState>, new: VoiceState) {
-    events::voice_state_update::voice_state_update(ctx, old, new).await;
+    events::voice_state_update::voice_state_update(&ctx, &old, &new).await;
   }
 }
 
 pub async fn connect() -> Result<(), Box<dyn std::error::Error>> {
-  let token = env::var("TOKEN")?;
+  let token:String = env::var("TOKEN")
+    .expect("TOKEN must be set");
 
-  let intents = GatewayIntents::GUILDS
+  let intents:GatewayIntents = GatewayIntents::GUILDS
     | GatewayIntents::GUILD_MEMBERS
     | GatewayIntents::GUILD_MODERATION
     | GatewayIntents::GUILD_VOICE_STATES
@@ -28,7 +28,7 @@ pub async fn connect() -> Result<(), Box<dyn std::error::Error>> {
     | GatewayIntents::GUILD_MESSAGE_REACTIONS
     | GatewayIntents::MESSAGE_CONTENT;
 
-  let mut client = Client::builder(&token, intents)
+  let mut client:Client = Client::builder(&token, intents)
     .event_handler(Handler)
     .await?;
 

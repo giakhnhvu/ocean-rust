@@ -1,4 +1,8 @@
-use serenity::all::{Context, Message, MessageType};
+use serenity::all::{
+  Context,
+  Message,
+  MessageType
+};
 
 pub async fn message(_ctx: Context, msg: Message) {
   if msg.author.bot

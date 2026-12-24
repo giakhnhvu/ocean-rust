@@ -1,2 +1,2 @@
 pub mod client;
-mod events;
+pub mod events;

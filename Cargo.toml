@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 dotenvy = "0.15.7"
+redis = { version = "1", features = [ "tokio-comp" ] }
 serenity = {
     version = "0.12.5",
     default-features = false,
@@ -20,7 +21,8 @@ serenity = {
         "standard_framework",
         "utils",
         "native_tls_backend",
-    ], }
+    ],
+}
 tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }
 tracing = "0.1.45"
 tracing-appender = "0.2.6"
