@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS voice_pref
+(
+    user_id BIGINT NOT NULL PRIMARY KEY,
+    name    VARCHAR(100)
+);

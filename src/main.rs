@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 mod common;
 mod database;
 mod discord;

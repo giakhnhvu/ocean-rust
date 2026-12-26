@@ -9,18 +9,19 @@ use tracing::{
   warn,
   error,
 };
+
 use super::repository;
 
 pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
-  let (Some(guild_id), Some(trigger_id)) = (new.guild_id, new.channel_id) else {
+  let (Some(guild_id), Some(trigger_id)) = (&new.guild_id, &new.channel_id) else {
     return;
   };
 
-  let Some(category_id) = repository::get_trigger_voice(trigger_id.get()).await else {
+  let Some(category_id) = repository::get_trigger_voice(trigger_id).await else {
     return;
   };
 
-  let user_id = new.user_id;
+  let user_id = &new.user_id;
 
   let member = match guild_id.member(&ctx.http, user_id).await {
     Ok(member) => member,
@@ -34,7 +35,7 @@ pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
     }
   };
 
-  let name = repository::get_voice_pref(user_id.get()).await
+  let name = repository::get_voice_pref(user_id).await
     .or_else(|| member.nick)
     .unwrap_or_else(|| {
       member.user.global_name
@@ -58,7 +59,7 @@ pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
     }
   };
 
-  if !repository::set_temp_voice(channel.id.get(), user_id.get()).await {
+  if !repository::set_temp_voice(&channel.id, user_id).await {
     let _ = channel.id.delete(&ctx.http).await;
     return;
   }
@@ -76,6 +77,6 @@ pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
     );
 
     let _ = channel.id.delete(&ctx.http).await;
-    repository::remove_temp_voice(channel.id.get()).await;
+    repository::remove_temp_voice(&channel.id).await;
   }
 }

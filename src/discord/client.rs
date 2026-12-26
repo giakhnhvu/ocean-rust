@@ -15,7 +15,8 @@ struct Handler;
 
 #[async_trait]
 impl EventHandler for Handler {
-  async fn channel_delete(&self, ctx: Context, channel: GuildChannel, _: Option<Vec<Message>>) {
+  async fn channel_delete(&self, _ctx: Context, channel: GuildChannel, _: Option<Vec<Message>>) {
+    events::channel_delete::channel_delete(&channel).await;
   }
 
   async fn message(&self, ctx: Context, msg: Message) {

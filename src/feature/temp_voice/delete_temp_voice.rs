@@ -34,7 +34,7 @@ pub async fn delete_temp_voice(ctx: &Context, old: &Option<VoiceState>) {
     }
   }
 
-  if repository::get_temp_voice(id).await.is_none() {
+  if repository::get_temp_voice(&channel_id).await.is_none() {
     DELETING_CHANNELS.lock().await.remove(&id);
     return;
   }
@@ -61,13 +61,6 @@ pub async fn delete_temp_voice(ctx: &Context, old: &Option<VoiceState>) {
 
     DELETING_CHANNELS.lock().await.remove(&id);
     return;
-  }
-
-  if !repository::remove_temp_voice(id).await {
-    warn!(
-      channel_id = id,
-      "Channel deleted but Redis registration could not be removed"
-    );
   }
 
   DELETING_CHANNELS.lock().await.remove(&id);
