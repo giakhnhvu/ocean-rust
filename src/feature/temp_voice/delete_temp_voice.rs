@@ -15,8 +15,8 @@ static DELETING_CHANNELS: LazyLock<Mutex<HashSet<u64>>> =
 
 use super::repository;
 
-pub async fn delete_temp_voice(ctx: &Context, old: &Option<VoiceState>) {
-  let Some(old) = old.as_ref() else {
+pub async fn delete_temp_voice(ctx: &Context, old: Option<&VoiceState>) {
+  let Some(old) = old else {
     return;
   };
 
@@ -26,12 +26,9 @@ pub async fn delete_temp_voice(ctx: &Context, old: &Option<VoiceState>) {
 
   let id = channel_id.get();
 
-  {
-    let mut deleting = DELETING_CHANNELS.lock().await;
-
-    if !deleting.insert(id) {
-      return;
-    }
+  let mut deleting = DELETING_CHANNELS.lock().await;
+  if !deleting.insert(id) {
+    return;
   }
 
   if repository::get_temp_voice(&channel_id).await.is_none() {
