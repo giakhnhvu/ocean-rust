@@ -2,11 +2,9 @@ use serenity::all::{
   Context,
   VoiceState
 };
+use crate::feature::temp_voice;
 
-use super::super::create_temp_voice;
-use super::super::delete_temp_voice;
-
-pub async fn temp_voice_vsu(ctx: &Context, old: Option<&VoiceState>, new: &VoiceState) {
+pub(crate) async fn temp_voice_vsu(ctx: &Context, old: Option<&VoiceState>, new: &VoiceState) {
   let old_channel_id = old.and_then(|state| state.channel_id);
 
   if new.channel_id == old_channel_id {
@@ -14,10 +12,10 @@ pub async fn temp_voice_vsu(ctx: &Context, old: Option<&VoiceState>, new: &Voice
   }
 
   if new.channel_id.is_some() {
-    create_temp_voice::create_temp_voice(ctx, new).await;
+    temp_voice::create_temp_voice(ctx, new).await;
   }
 
   if old_channel_id.is_some() {
-    delete_temp_voice::delete_temp_voice(ctx, old).await;
+    temp_voice::delete_temp_voice(ctx, old).await;
   }
 }

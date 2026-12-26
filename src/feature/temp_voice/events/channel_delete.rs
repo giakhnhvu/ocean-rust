@@ -3,7 +3,7 @@ use tokio::join;
 
 use crate::feature::temp_voice::repository;
 
-pub async fn temp_voice_cd(channel: &GuildChannel) {
+pub(crate) async fn temp_voice_cd(channel: &GuildChannel) {
   let channel_id = channel.id.get();
   join!(
     repository::remove_trigger_voice(&channel_id),

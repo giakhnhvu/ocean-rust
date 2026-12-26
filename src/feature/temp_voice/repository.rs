@@ -12,7 +12,7 @@ use serenity::all::{
 };
 use tracing::warn;
 
-use crate::database::redis::create_redis_client;
+use crate::database::create_redis_client;
 
 static TRIGGER_VOICES: LazyLock<RwLock<HashMap<u64, u64>>> =
   LazyLock::new(|| RwLock::new(HashMap::new()));
@@ -27,14 +27,14 @@ pub(super) async fn get_trigger_voice(trigger_voice: &ChannelId) -> Option<u64> 
     .get(&trigger_voice.get()).copied()
 }
 
-pub(crate) async fn remove_trigger_voice(trigger_voice: &u64) {
+pub(super) async fn remove_trigger_voice(trigger_voice: &u64) {
   TRIGGER_VOICES.write().await
     .remove(trigger_voice);
 }
 
 static TEMP_VOICE_REDIS: OnceLock<MultiplexedConnection> = OnceLock::new();
 
-pub async fn init_temp_voice() -> Result<(), Box<dyn std::error::Error>> {
+pub(crate) async fn init_redis() -> Result<(), Box<dyn std::error::Error>> {
   let client: MultiplexedConnection = create_redis_client(0).await?;
 
   TEMP_VOICE_REDIS

@@ -13,9 +13,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
   let _guard = common::logger::init_logger();
 
-  feature::temp_voice::init::initialize().await?;
+  tokio::spawn(async {
+    database::create_postgres_pool().await;
+  });
 
-  discord::client::connect().await?;
+  feature::temp_voice::initialize().await?;
+
+  if let Err(error) = discord::client::connect().await {
+    tracing::error!("Discord client stopped: {error}");
+    std::process::exit(1);
+  }
 
   Ok(())
 }

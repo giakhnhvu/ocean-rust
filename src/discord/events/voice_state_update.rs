@@ -3,7 +3,7 @@ use serenity::all::{
   VoiceState
 };
 
-use crate::feature::temp_voice::events::voice_state_update::temp_voice_vsu;
+use crate::feature::temp_voice::temp_voice_vsu;
 
 pub async fn voice_state_update(ctx: &Context, old: Option<&VoiceState>, new: &VoiceState) {
   let Some(member) = new.member.as_ref() else {

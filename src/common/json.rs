@@ -1,26 +1,13 @@
 use serde::de::DeserializeOwned;
-use std::path::Path;
+use serde_json::from_str;
+use std::{
+  fs::read_to_string,
+  path::Path
+};
+use thiserror::Error;
 
-pub fn load<T>(path: impl AsRef<Path>) -> Result<T, JsonError> where T: DeserializeOwned, {
-  let path = path.as_ref();
-
-  let content = std::fs::read_to_string(path).map_err(|error| {
-    JsonError::Read {
-      path: path.display().to_string(),
-      source: error,
-    }
-  })?;
-
-  serde_json::from_str(&content).map_err(|error| {
-    JsonError::Parse {
-      path: path.display().to_string(),
-      source: error,
-    }
-  })
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum JsonError {
+#[derive(Debug, Error)]
+pub(crate) enum JsonError {
   #[error("Failed to read JSON file '{path}': {source}")]
   Read {
     path: String,
@@ -34,4 +21,24 @@ pub enum JsonError {
     #[source]
     source: serde_json::Error,
   },
+}
+
+pub(crate) fn load<T>(path: impl AsRef<Path>) -> Result<T, JsonError> where T: DeserializeOwned, {
+  let path = path.as_ref();
+
+  let content = read_to_string(path)
+    .map_err(|error| {
+      JsonError::Read {
+        path: path.display().to_string(),
+        source: error,
+      }
+    })?;
+
+  from_str(&content)
+    .map_err(|error| {
+      JsonError::Parse {
+        path: path.display().to_string(),
+        source: error,
+      }
+    })
 }

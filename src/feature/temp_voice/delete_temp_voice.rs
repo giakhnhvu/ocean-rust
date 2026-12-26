@@ -5,17 +5,14 @@ use serenity::all::{
   VoiceState
 };
 use tokio::sync::Mutex;
-use tracing::{
-  error,
-  warn
-};
+use tracing::error;
 
 static DELETING_CHANNELS: LazyLock<Mutex<HashSet<u64>>> =
   LazyLock::new(|| Mutex::new(HashSet::new()));
 
 use super::repository;
 
-pub async fn delete_temp_voice(ctx: &Context, old: Option<&VoiceState>) {
+pub(super) async fn delete_temp_voice(ctx: &Context, old: Option<&VoiceState>) {
   let Some(old) = old else {
     return;
   };
@@ -30,6 +27,7 @@ pub async fn delete_temp_voice(ctx: &Context, old: Option<&VoiceState>) {
   if !deleting.insert(id) {
     return;
   }
+  drop(deleting);
 
   if repository::get_temp_voice(&channel_id).await.is_none() {
     DELETING_CHANNELS.lock().await.remove(&id);

@@ -1,14 +1,24 @@
 use std::env;
-use tracing_subscriber::layer::Layer;
 use tracing_appender::non_blocking::WorkerGuard;
 use tracing_subscriber::{
-  fmt::time::ChronoLocal,
-  layer::SubscriberExt,
-  util::SubscriberInitExt,
-  EnvFilter,
+  filter::{
+    EnvFilter,
+    LevelFilter
+  },
+  fmt::{
+    layer,
+    time::ChronoLocal
+  },
+  layer::{
+    Layer,
+    SubscriberExt
+  },
+  registry,
+  util::SubscriberInitExt
 };
+use tracing_rolling_file::RollingFileAppenderBase;
 
-pub fn init_logger() -> WorkerGuard {
+pub(crate) fn init_logger() -> WorkerGuard {
   let default_level = if cfg!(debug_assertions) {
     "debug"
   } else {
@@ -23,32 +33,33 @@ pub fn init_logger() -> WorkerGuard {
   let filter = EnvFilter::try_new(level)
     .unwrap_or_else(|_| EnvFilter::new(default_level));
 
-  let file_appender = tracing_rolling_file::RollingFileAppenderBase::builder()
+  let file_appender = RollingFileAppenderBase::builder()
     .filename("error.log".to_string())
     .max_filecount(5)
     .condition_max_file_size(5 * 1024 * 1024)
     .build()
     .expect("Failed to initialize error log");
 
-  let (file_writer, guard) = file_appender.get_non_blocking_appender();
+  let (file_writer, guard) = file_appender
+    .get_non_blocking_appender();
 
   let timer = ChronoLocal::new(
     "%Y-%m-%dT%H:%M:%S%.3f".to_string()
   );
 
-  let console_layer = tracing_subscriber::fmt::layer()
+  let console_layer = layer()
     .with_timer(timer.clone())
     .with_target(true)
     .with_ansi(true);
 
-  let file_layer = tracing_subscriber::fmt::layer()
+  let file_layer = layer()
     .with_timer(timer)
     .with_target(true)
     .with_ansi(false)
     .with_writer(file_writer)
-    .with_filter(tracing_subscriber::filter::LevelFilter::ERROR);
+    .with_filter(LevelFilter::ERROR);
 
-  tracing_subscriber::registry()
+  registry()
     .with(filter)
     .with(console_layer)
     .with(file_layer)
