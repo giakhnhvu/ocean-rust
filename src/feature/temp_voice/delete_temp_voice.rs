@@ -1,9 +1,6 @@
-use std::sync::LazyLock;
+use serenity::all::{Context, VoiceState};
 use std::collections::HashSet;
-use serenity::all::{
-  Context,
-  VoiceState
-};
+use std::sync::LazyLock;
 use tokio::sync::Mutex;
 use tracing::error;
 
@@ -34,11 +31,14 @@ pub(super) async fn delete_temp_voice(ctx: &Context, old: Option<&VoiceState>) {
     return;
   }
 
-  let has_members = ctx.cache.guild(guild_id)
+  let has_members = ctx
+    .cache
+    .guild(guild_id)
     .map(|guild| {
-      guild.voice_states.values().any(|state| {
-        state.channel_id == Some(channel_id)
-      })
+      guild
+        .voice_states
+        .values()
+        .any(|state| state.channel_id == Some(channel_id))
     })
     .unwrap_or(true);
 

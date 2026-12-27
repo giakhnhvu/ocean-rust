@@ -1,7 +1,4 @@
-use serenity::all::{
-  Context,
-  VoiceState
-};
+use serenity::all::{Context, VoiceState};
 
 use crate::feature::temp_voice::temp_voice_vsu;
 

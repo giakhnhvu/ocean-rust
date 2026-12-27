@@ -1,8 +1,5 @@
-use serenity::all::{
-  Context,
-  VoiceState
-};
 use crate::feature::temp_voice;
+use serenity::all::{Context, VoiceState};
 
 pub(crate) async fn temp_voice_vsu(ctx: &Context, old: Option<&VoiceState>, new: &VoiceState) {
   let old_channel_id = old.and_then(|state| state.channel_id);

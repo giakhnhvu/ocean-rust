@@ -1,18 +1,7 @@
-use sqlx::{
-  PgPool,
-  postgres::PgPoolOptions
-};
-use std::{
-  env,
-  sync::OnceLock,
-  time::Duration
-};
+use sqlx::{PgPool, postgres::PgPoolOptions};
+use std::{env, sync::OnceLock, time::Duration};
 use tokio::time::sleep;
-use tracing::{
-  error,
-  info,
-  warn
-};
+use tracing::{error, info, warn};
 
 static POSTGRES: OnceLock<PgPool> = OnceLock::new();
 

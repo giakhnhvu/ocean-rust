@@ -1,9 +1,6 @@
 use serde::de::DeserializeOwned;
 use serde_json::from_str;
-use std::{
-  fs::read_to_string,
-  path::Path
-};
+use std::{fs::read_to_string, path::Path};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -23,22 +20,19 @@ pub(crate) enum JsonError {
   },
 }
 
-pub(crate) fn load<T>(path: impl AsRef<Path>) -> Result<T, JsonError> where T: DeserializeOwned, {
+pub(crate) fn load<T>(path: impl AsRef<Path>) -> Result<T, JsonError>
+where
+  T: DeserializeOwned,
+{
   let path = path.as_ref();
 
-  let content = read_to_string(path)
-    .map_err(|error| {
-      JsonError::Read {
-        path: path.display().to_string(),
-        source: error,
-      }
-    })?;
+  let content = read_to_string(path).map_err(|error| JsonError::Read {
+    path: path.display().to_string(),
+    source: error,
+  })?;
 
-  from_str(&content)
-    .map_err(|error| {
-      JsonError::Parse {
-        path: path.display().to_string(),
-        source: error,
-      }
-    })
+  from_str(&content).map_err(|error| JsonError::Parse {
+    path: path.display().to_string(),
+    source: error,
+  })
 }

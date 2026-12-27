@@ -1,14 +1,8 @@
-use std::env;
-use serenity::async_trait;
 use serenity::all::{
-  Client,
-  GatewayIntents,
-  EventHandler,
-  Context,
-  Message,
-  VoiceState,
-  GuildChannel
+  Client, Context, EventHandler, GatewayIntents, GuildChannel, Message, VoiceState,
 };
+use serenity::async_trait;
+use std::env;
 
 use super::events;
 
@@ -30,9 +24,9 @@ impl EventHandler for Handler {
 }
 
 pub async fn connect() -> Result<(), Box<dyn std::error::Error>> {
-  let token:String = env::var("TOKEN")?;
+  let token: String = env::var("TOKEN")?;
 
-  let intents:GatewayIntents = GatewayIntents::GUILDS
+  let intents: GatewayIntents = GatewayIntents::GUILDS
     | GatewayIntents::GUILD_MEMBERS
     | GatewayIntents::GUILD_MODERATION
     | GatewayIntents::GUILD_VOICE_STATES
@@ -40,7 +34,7 @@ pub async fn connect() -> Result<(), Box<dyn std::error::Error>> {
     | GatewayIntents::GUILD_MESSAGE_REACTIONS
     | GatewayIntents::MESSAGE_CONTENT;
 
-  let mut client:Client = Client::builder(&token, intents)
+  let mut client: Client = Client::builder(&token, intents)
     .event_handler(Handler)
     .await?;
 

@@ -1,12 +1,11 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use crate::common::json::load;
 use super::repository;
+use crate::common::json::load;
 
 pub(crate) async fn initialize() -> Result<(), Box<dyn std::error::Error>> {
-  let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-    .join("config/temp_voice.json");
+  let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/temp_voice.json");
 
   let trigger_voices: HashMap<String, u64> = load(path)?;
 
