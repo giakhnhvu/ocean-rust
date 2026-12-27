@@ -59,16 +59,12 @@ pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
     }
   };
 
-  if !repository::set_temp_voice(&channel.id, user_id).await {
-    let _ = channel.id.delete(&ctx.http).await;
-    return;
-  }
+  repository::set_temp_voice(&channel.id, user_id).await;
 
-  if let Err(error) = guild_id.move_member(
-    &ctx.http,
-    user_id,
-    channel.id,
-  ).await {
+  if let Err(error) = guild_id
+    .move_member(&ctx.http, user_id, channel.id)
+    .await
+  {
     error!(
       channel_id = channel.id.get(),
       user_id = user_id.get(),
@@ -76,7 +72,12 @@ pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
       "Failed to move member into temporary voice channel"
     );
 
-    let _ = channel.id.delete(&ctx.http).await;
-    repository::remove_temp_voice(&channel.id).await;
-  }
+    if let Err(error) = channel.id.delete(&ctx.http).await {
+      error!(
+        channel_id = channel.id.get(),
+        error = %error,
+        "Failed to delete temporary voice channel"
+      );
+    };
+  };
 }
