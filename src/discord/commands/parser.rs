@@ -10,10 +10,6 @@ pub(super) async fn insert_prefix(prefix: &str) {
   PREFIXES.write().await.insert(prefix.to_lowercase());
 }
 
-async fn remove_prefix(prefix: &str) {
-  PREFIXES.write().await.remove(&prefix.to_lowercase());
-}
-
 pub(in crate::discord) async fn parser(ctx: &Context, message: &Message) {
   let content = message.content.trim();
 
@@ -30,7 +26,7 @@ pub(in crate::discord) async fn parser(ctx: &Context, message: &Message) {
   }
 
   match command.to_lowercase().as_str() {
-    "n" | "name" => name(ctx, message, &prefix, &args).await,
+    "n" | "name" => name(ctx, message, prefix, &args).await,
     _ => {}
   }
 }

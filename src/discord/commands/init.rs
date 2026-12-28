@@ -10,7 +10,7 @@ pub(crate) async fn initialize() -> Result<(), Box<dyn std::error::Error>> {
   let prefixes: HashSet<String> = load(path)?;
 
   for prefix in prefixes {
-    insert_prefix(&*prefix).await;
+    insert_prefix(&prefix).await;
   }
 
   Ok(())

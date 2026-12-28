@@ -75,7 +75,7 @@ pub(crate) async fn name(ctx: &Context, message: &Message, prefix: &str, args: &
     return;
   }
 
-  let user_id = message.author.id.clone();
+  let user_id = message.author.id;
   let voice_pref_name = new_name.clone();
   tokio::spawn(async move {
     set_voice_pref(&user_id, &voice_pref_name).await;

@@ -28,8 +28,8 @@ pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
 
   let name = repository::get_voice_pref(user_id)
     .await
-    .or_else(|| member.nick)
-    .unwrap_or_else(|| member.user.global_name.unwrap_or_else(|| member.user.name));
+    .or(member.nick)
+    .unwrap_or(member.user.global_name.unwrap_or(member.user.name));
 
   let channel = match guild_id
     .create_channel(
