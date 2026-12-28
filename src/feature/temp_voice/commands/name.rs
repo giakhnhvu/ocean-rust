@@ -5,6 +5,36 @@ use super::super::repository::set_voice_pref;
 use super::super::{resolve_voice_channel, verify_ownership};
 
 pub(crate) async fn name(ctx: &Context, message: &Message, prefix: &str, args: &[&str]) {
+  let new_name = args.join(" ");
+  if new_name.is_empty() || new_name.chars().count() > 100 {
+    if let Err(error) = message
+      .channel_id
+      .send_message(
+        &ctx.http,
+        CreateMessage::new()
+          .embed(
+            CreateEmbed::new()
+              .description(format!(
+                "> **Cách dùng:** `{prefix} {{n/name}} {{tên phòng}}`\n\
+              - Ví dụ:\n\
+              > `{prefix} n Phòng học 101`\n\
+              > `{prefix} name Phòng học 101`\n\
+              > Tên phòng sẽ được đổi thành **Phòng học 101**.\n\
+              - Lưu ý:\n\
+              > Tên phòng chỉ được phép chứa tối đa __100 ký tự__.\n\
+              > Tên phòng chỉ được phép đổi tối đa __2 lần mỗi 10 phút__."
+              ))
+              .colour(Colour::from_rgb(251, 235, 218)),
+          )
+          .reference_message(&message.clone()),
+      )
+      .await
+    {
+      error!("Failed to send message: {error}");
+    }
+    return;
+  }
+
   let Some(channel_id) = &resolve_voice_channel(ctx, message) else {
     if let Err(error) = message
       .channel_id
@@ -34,36 +64,6 @@ pub(crate) async fn name(ctx: &Context, message: &Message, prefix: &str, args: &
           .embed(
             CreateEmbed::new()
               .description("> Bạn cần phải là chủ phòng để có thể sử dụng lệnh")
-              .colour(Colour::from_rgb(251, 235, 218)),
-          )
-          .reference_message(&message.clone()),
-      )
-      .await
-    {
-      error!("Failed to send message: {error}");
-    }
-    return;
-  }
-
-  let new_name = args.join(" ");
-  if new_name.is_empty() || new_name.chars().count() > 100 {
-    if let Err(error) = message
-      .channel_id
-      .send_message(
-        &ctx.http,
-        CreateMessage::new()
-          .embed(
-            CreateEmbed::new()
-              .description(format!(
-                "> **Cách dùng:** `{prefix} {{n/name}} {{tên phòng}}`\n\
-              - Ví dụ:\n\
-              > `{prefix} n Phòng học 101`\n\
-              > `{prefix} name Phòng học 101`\n\
-              > Tên phòng sẽ được đổi thành **Phòng học 101**.\n\
-              - Lưu ý:\n\
-              > Tên phòng chỉ được phép chứa tối đa __100 ký tự__.\n\
-              > Tên phòng chỉ được phép đổi tối đa __2 lần mỗi 10 phút__."
-              ))
               .colour(Colour::from_rgb(251, 235, 218)),
           )
           .reference_message(&message.clone()),
