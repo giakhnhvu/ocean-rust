@@ -1,3 +1,6 @@
+mod commands;
+pub(crate) use commands::name;
+
 mod create_temp_voice;
 use create_temp_voice::create_temp_voice;
 
@@ -12,3 +15,10 @@ mod init;
 pub(crate) use init::initialize;
 
 mod repository;
+use repository::get_temp_voice;
+
+mod resolve_voice_channel;
+use resolve_voice_channel::resolve_voice_channel;
+
+mod verify_ownership;
+use verify_ownership::verify_ownership;

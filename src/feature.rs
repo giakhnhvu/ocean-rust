@@ -1,1 +1,1 @@
-pub mod temp_voice;
+pub(super) mod temp_voice;

@@ -1,6 +1,6 @@
 use serenity::all::GuildChannel;
 
-use crate::feature::temp_voice::repository;
+use super::super::repository;
 
 pub(crate) async fn temp_voice_cd(channel: &GuildChannel) {
   let channel_id = channel.id.get();

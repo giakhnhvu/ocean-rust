@@ -23,7 +23,7 @@ impl EventHandler for Handler {
   }
 }
 
-pub async fn connect() -> Result<(), Box<dyn std::error::Error>> {
+pub(crate) async fn connect() -> Result<(), Box<dyn std::error::Error>> {
   let token: String = env::var("TOKEN")?;
 
   let intents: GatewayIntents = GatewayIntents::GUILDS

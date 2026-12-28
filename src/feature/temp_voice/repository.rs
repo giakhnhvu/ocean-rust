@@ -31,7 +31,7 @@ pub(super) async fn remove_trigger_voice(trigger_voice: &u64) {
 
 static TEMP_VOICE_REDIS: OnceLock<redis::aio::MultiplexedConnection> = OnceLock::new();
 
-pub(crate) async fn init_redis() -> Result<(), Box<dyn Error>> {
+pub(super) async fn init_redis() -> Result<(), Box<dyn Error>> {
   let client = create_redis_client(0).await?;
 
   TEMP_VOICE_REDIS.set(client).map_err(|_| {
@@ -189,7 +189,7 @@ pub(super) async fn get_temp_voice(channel_id: &ChannelId) -> Option<UserId> {
   }
 }
 
-pub(crate) async fn remove_temp_voice(channel_id: &ChannelId) {
+pub(super) async fn remove_temp_voice(channel_id: &ChannelId) {
   let Some(mut conn) = TEMP_VOICE_REDIS.get().cloned() else {
     warn!("Temp voice Redis connection is not initialized");
     return;

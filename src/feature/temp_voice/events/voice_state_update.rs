@@ -1,4 +1,4 @@
-use crate::feature::temp_voice;
+use super::super::{create_temp_voice, delete_temp_voice};
 use serenity::all::{Context, VoiceState};
 
 pub(crate) async fn temp_voice_vsu(ctx: &Context, old: Option<&VoiceState>, new: &VoiceState) {
@@ -9,10 +9,10 @@ pub(crate) async fn temp_voice_vsu(ctx: &Context, old: Option<&VoiceState>, new:
   }
 
   if new.channel_id.is_some() {
-    temp_voice::create_temp_voice(ctx, new).await;
+    create_temp_voice(ctx, new).await;
   }
 
   if old_channel_id.is_some() {
-    temp_voice::delete_temp_voice(ctx, old).await;
+    delete_temp_voice(ctx, old).await;
   }
 }
