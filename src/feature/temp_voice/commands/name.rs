@@ -1,8 +1,6 @@
+use super::super::{repository::set_voice_pref, verify_ownership};
 use serenity::all::{Colour, Context, CreateEmbed, CreateMessage, EditChannel, Message};
 use tracing::error;
-
-use super::super::repository::set_voice_pref;
-use super::super::{resolve_voice_channel, verify_ownership};
 
 pub(crate) async fn name(ctx: &Context, message: &Message, prefix: &str, args: &[&str]) {
   let new_name = args.join(" ");
@@ -26,7 +24,7 @@ pub(crate) async fn name(ctx: &Context, message: &Message, prefix: &str, args: &
               ))
               .colour(Colour::from_rgb(251, 235, 218)),
           )
-          .reference_message(&message.clone()),
+          .reference_message(message),
       )
       .await
     {
@@ -35,45 +33,9 @@ pub(crate) async fn name(ctx: &Context, message: &Message, prefix: &str, args: &
     return;
   }
 
-  let Some(channel_id) = &resolve_voice_channel(ctx, message) else {
-    if let Err(error) = message
-      .channel_id
-      .send_message(
-        &ctx.http,
-        CreateMessage::new()
-          .embed(
-            CreateEmbed::new()
-              .description("> Bạn cần ở trong phòng tự tạo để có thể sử dụng lệnh")
-              .colour(Colour::from_rgb(251, 235, 218)),
-          )
-          .reference_message(&message.clone()),
-      )
-      .await
-    {
-      error!("Failed to send message: {error}");
-    }
+  let Some(channel_id) = verify_ownership(ctx, message).await else {
     return;
   };
-
-  if !verify_ownership(channel_id, &message.author.id).await {
-    if let Err(error) = message
-      .channel_id
-      .send_message(
-        &ctx.http,
-        CreateMessage::new()
-          .embed(
-            CreateEmbed::new()
-              .description("> Bạn cần phải là chủ phòng để có thể sử dụng lệnh")
-              .colour(Colour::from_rgb(251, 235, 218)),
-          )
-          .reference_message(&message.clone()),
-      )
-      .await
-    {
-      error!("Failed to send message: {error}");
-    }
-    return;
-  }
 
   let user_id = message.author.id;
   let voice_pref_name = new_name.clone();
@@ -96,7 +58,7 @@ pub(crate) async fn name(ctx: &Context, message: &Message, prefix: &str, args: &
                 .description(format!("> Đã đổi tên phòng thành: **{new_name}**"))
                 .colour(Colour::from_rgb(251, 235, 218)),
             )
-            .reference_message(&message.clone()),
+            .reference_message(message),
         )
         .await
       {
