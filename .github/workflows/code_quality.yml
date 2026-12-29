@@ -47,8 +47,17 @@ jobs:
         with:
           components: clippy
 
-      - name: Install Clippy SARIF tools
-        run: cargo install clippy-sarif sarif-fmt
+      - name: Cache Rust dependencies and tools
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: clippy
+          cache-directories: |
+            ~/.cargo/bin
+
+      - name: Install SARIF tools
+        run: |
+          command -v clippy-sarif || cargo install clippy-sarif
+          command -v sarif-fmt || cargo install sarif-fmt
 
       - name: Run Clippy
         shell: bash

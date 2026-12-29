@@ -1,7 +1,4 @@
-use super::{
-  get_temp_voice,
-  resolve_voice_channel
-};
+use super::{get_temp_voice, resolve_voice_channel};
 use serenity::all::{ChannelId, Colour, Context, CreateEmbed, CreateMessage, Message};
 use tracing::error;
 
