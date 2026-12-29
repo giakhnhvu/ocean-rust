@@ -30,7 +30,7 @@ pub(crate) async fn bitrate(ctx: &Context, message: &Message, prefix: &str, args
       )
       .await
     {
-      error!("Failed to send message: {error}");
+      error!(error = %error, "Failed to send message");
     };
     return;
   };
@@ -63,9 +63,9 @@ pub(crate) async fn bitrate(ctx: &Context, message: &Message, prefix: &str, args
         )
         .await
       {
-        error!("Failed to send message: {error}");
+        error!(error = %error, "Failed to send message");
       };
     }
-    Err(error) => error!("Failed to edit channel: {error}"),
+    Err(error) => error!(error = %error, "Failed to edit channel"),
   }
 }

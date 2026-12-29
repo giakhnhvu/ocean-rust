@@ -1,14 +1,9 @@
+use crate::database::{get_postgres_pool, get_redis_client};
 use redis::AsyncCommands;
 use serenity::all::{ChannelId, UserId};
-use std::{
-  collections::HashMap,
-  error::Error,
-  sync::{LazyLock, OnceLock},
-};
+use std::{collections::HashMap, sync::LazyLock};
 use tokio::sync::RwLock;
 use tracing::warn;
-
-use crate::database::{create_redis_client, get_postgres_pool};
 
 static TRIGGER_VOICES: LazyLock<RwLock<HashMap<u64, u64>>> =
   LazyLock::new(|| RwLock::new(HashMap::new()));
@@ -29,43 +24,31 @@ pub(super) async fn remove_trigger_voice(trigger_voice: &u64) {
   TRIGGER_VOICES.write().await.remove(trigger_voice);
 }
 
-static TEMP_VOICE_REDIS: OnceLock<redis::aio::MultiplexedConnection> = OnceLock::new();
-
-pub(super) async fn init_redis() -> Result<(), Box<dyn Error>> {
-  let client = create_redis_client(0).await?;
-
-  TEMP_VOICE_REDIS.set(client).map_err(|_| {
-    std::io::Error::new(
-      std::io::ErrorKind::AlreadyExists,
-      "Redis connection was already initialized",
-    )
-  })?;
-
-  Ok(())
-}
-
 pub(super) async fn set_voice_pref(user_id: &UserId, name: &str) {
   tokio::join!(
     async {
-      let Some(mut redis) = TEMP_VOICE_REDIS.get().cloned() else {
-        warn!("Redis connection is not initialized");
-        return;
-      };
-
-      if let Err(error) = redis
-        .set_ex::<_, _, ()>(format!("voice_pref:{user_id}"), name, 604_800)
-        .await
-      {
-        warn!(
-          user_id = %user_id,
-          error = %error,
-          "Failed to set voice preference in Redis"
-        );
+      match get_redis_client() {
+        Some(client) => match client.get_multiplexed_async_connection().await {
+          Ok(mut redis) => {
+            if let Err(error) = redis
+              .set_ex::<_, _, ()>(format!("voice_pref:{user_id}"), name, 604_800)
+              .await
+            {
+              warn!(
+                user_id = %user_id,
+                error = %error,
+                "Failed to set voice preference in Redis"
+              );
+            }
+          }
+          Err(error) => warn!(user_id = %user_id, error = %error, "Failed to connect to Redis"),
+        },
+        None => warn!("Redis client is not initialized"),
       }
     },
     async {
       let Some(postgres) = get_postgres_pool() else {
-        warn!("Postgres connection is not initialized");
+        warn!("PostgreSQL pool is not initialized");
         return;
       };
 
@@ -83,7 +66,7 @@ pub(super) async fn set_voice_pref(user_id: &UserId, name: &str) {
         warn!(
           user_id = %user_id,
           error = %error,
-          "Failed to set voice preference in Postgres"
+          "Failed to set voice preference in PostgreSQL"
         );
       }
     }
@@ -93,22 +76,27 @@ pub(super) async fn set_voice_pref(user_id: &UserId, name: &str) {
 pub(super) async fn get_voice_pref(user_id: &UserId) -> Option<String> {
   let key = format!("voice_pref:{user_id}");
 
-  if let Some(mut redis) = TEMP_VOICE_REDIS.get().cloned() {
-    match redis.get::<_, Option<String>>(&key).await {
-      Ok(Some(name)) => return Some(name),
-      Ok(None) => {}
+  if let Some(client) = get_redis_client() {
+    match client.get_multiplexed_async_connection().await {
+      Ok(mut redis) => match redis.get::<_, Option<String>>(&key).await {
+        Ok(Some(name)) => return Some(name),
+        Ok(None) => {}
+        Err(error) => {
+          warn!(
+            user_id = %user_id,
+            error = %error,
+            "Failed to get voice preference from Redis"
+          );
+        }
+      },
       Err(error) => {
-        warn!(
-          user_id = %user_id,
-          error = %error,
-          "Failed to get voice preference from Redis"
-        );
+        warn!(user_id = %user_id, error = %error, "Failed to connect to Redis");
       }
     }
   }
 
   let Some(postgres) = get_postgres_pool() else {
-    warn!("Temp voice Postgres connection is not initialized");
+    warn!("PostgreSQL pool is not initialized");
     return None;
   };
 
@@ -122,22 +110,25 @@ pub(super) async fn get_voice_pref(user_id: &UserId) -> Option<String> {
       warn!(
         user_id = %user_id,
         error = %error,
-        "Failed to get voice preference from Postgres"
+        "Failed to get voice preference from PostgreSQL"
       );
       return None;
     }
   };
 
-  if let Some(mut redis) = TEMP_VOICE_REDIS.get().cloned() {
+  if let Some(client) = get_redis_client() {
     let key = key.clone();
-    let name = name.clone();
+    let cached_name = name.clone();
+    let user_id = user_id.get();
 
     tokio::spawn(async move {
-      if let Err(error) = redis.set_ex::<_, _, ()>(key, name, 604_800).await {
-        warn!(
-          error = %error,
-          "Failed to cache voice preference in Redis"
-        );
+      match client.get_multiplexed_async_connection().await {
+        Ok(mut redis) => {
+          if let Err(error) = redis.set_ex::<_, _, ()>(key, cached_name, 604_800).await {
+            warn!(user_id, error = %error, "Failed to cache voice preference in Redis");
+          }
+        }
+        Err(error) => warn!(user_id, error = %error, "Failed to connect to Redis"),
       }
     });
   }
@@ -146,63 +137,73 @@ pub(super) async fn get_voice_pref(user_id: &UserId) -> Option<String> {
 }
 
 pub(super) async fn set_temp_voice(channel_id: &ChannelId, user_id: &UserId) {
-  let Some(mut conn) = TEMP_VOICE_REDIS.get().cloned() else {
-    warn!("Temp voice Redis connection is not initialized");
-    return;
-  };
-
-  match conn
-    .set::<String, u64, ()>(format!("temp_voice:{channel_id}"), user_id.get())
-    .await
-  {
-    Ok(()) => (),
-    Err(error) => {
-      warn!(
-        channel_id = %channel_id,
-        user_id = %user_id,
-        error = %error,
-        "Failed to set temp voice in Redis"
-      );
-    }
+  match get_redis_client() {
+    Some(redis) => match redis.get_multiplexed_async_connection().await {
+      Ok(mut connection) => {
+        if let Err(error) = connection
+          .set::<String, u64, ()>(format!("temp_voice:{channel_id}"), user_id.get())
+          .await
+        {
+          warn!(
+            channel_id = %channel_id,
+            user_id = %user_id,
+            error = %error,
+            "Failed to set temp voice in Redis"
+          );
+        }
+      }
+      Err(error) => warn!(channel_id = %channel_id, error = %error, "Failed to connect to Redis"),
+    },
+    None => warn!("Redis client is not initialized"),
   }
 }
 
 pub(super) async fn get_temp_voice(channel_id: &ChannelId) -> Option<UserId> {
-  let Some(mut conn) = TEMP_VOICE_REDIS.get().cloned() else {
-    warn!("Temp voice Redis connection is not initialized");
-    return None;
-  };
-
-  match conn
-    .get::<_, Option<u64>>(format!("temp_voice:{channel_id}"))
-    .await
-  {
-    Ok(user_id) => user_id.map(UserId::new),
-    Err(error) => {
-      warn!(
-        channel_id = %channel_id,
-        error = %error,
-        "Failed to get temp voice from Redis"
-      );
+  match get_redis_client() {
+    Some(client) => match client.get_multiplexed_async_connection().await {
+      Ok(mut conn) => match conn
+        .get::<_, Option<u64>>(format!("temp_voice:{channel_id}"))
+        .await
+      {
+        Ok(user_id) => user_id.map(UserId::new),
+        Err(error) => {
+          warn!(
+            channel_id = %channel_id,
+            error = %error,
+            "Failed to get temp voice from Redis"
+          );
+          None
+        }
+      },
+      Err(error) => {
+        warn!(channel_id = %channel_id, error = %error, "Failed to connect to Redis");
+        None
+      }
+    },
+    None => {
+      warn!("Redis client is not initialized");
       None
     }
   }
 }
 
 pub(super) async fn remove_temp_voice(channel_id: &ChannelId) {
-  let Some(mut conn) = TEMP_VOICE_REDIS.get().cloned() else {
-    warn!("Temp voice Redis connection is not initialized");
-    return;
-  };
-
-  if let Err(error) = conn
-    .del::<_, usize>(format!("temp_voice:{channel_id}"))
-    .await
-  {
-    warn!(
-      channel_id = %channel_id,
-      error = %error,
-      "Failed to remove temp voice registration from Redis"
-    );
+  match get_redis_client() {
+    Some(client) => match client.get_multiplexed_async_connection().await {
+      Ok(mut conn) => {
+        if let Err(error) = conn
+          .del::<_, usize>(format!("temp_voice:{channel_id}"))
+          .await
+        {
+          warn!(
+            channel_id = %channel_id,
+            error = %error,
+            "Failed to remove temp voice registration from Redis"
+          );
+        }
+      }
+      Err(error) => warn!(channel_id = %channel_id, error = %error, "Failed to connect to Redis"),
+    },
+    None => warn!("Redis client is not initialized"),
   }
 }

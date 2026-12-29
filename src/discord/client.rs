@@ -1,10 +1,9 @@
+use super::events;
 use serenity::all::{
   Client, Context, EventHandler, GatewayIntents, GuildChannel, Message, VoiceState,
 };
 use serenity::async_trait;
 use std::env;
-
-use super::events;
 
 struct Handler;
 

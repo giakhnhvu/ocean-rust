@@ -18,7 +18,7 @@ pub(super) async fn verify_ownership(ctx: &Context, message: &Message) -> Option
       )
       .await
     {
-      error!("Failed to send message: {error}");
+      error!(error = %error, "Failed to send message");
     }
     return None;
   };
@@ -41,7 +41,7 @@ pub(super) async fn verify_ownership(ctx: &Context, message: &Message) -> Option
       )
       .await
     {
-      error!("Failed to send message: {error}");
+      error!(error = %error, "Failed to send message");
     }
     return None;
   }

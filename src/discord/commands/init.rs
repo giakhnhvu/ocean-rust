@@ -1,8 +1,7 @@
-use std::collections::HashSet;
-use std::path::PathBuf;
-
 use super::parser::insert_prefix;
 use crate::common::json::load;
+use std::collections::HashSet;
+use std::path::PathBuf;
 
 pub(crate) async fn initialize() -> Result<(), Box<dyn std::error::Error>> {
   let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/prefixes.json");

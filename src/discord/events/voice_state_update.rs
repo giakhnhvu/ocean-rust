@@ -1,6 +1,5 @@
-use serenity::all::{Context, VoiceState};
-
 use crate::feature::temp_voice::temp_voice_vsu;
+use serenity::all::{Context, VoiceState};
 
 pub(in crate::discord) async fn voice_state_update(
   ctx: &Context,

@@ -1,8 +1,7 @@
-use std::collections::HashMap;
-use std::path::PathBuf;
-
 use super::repository;
 use crate::common::json::load;
+use std::collections::HashMap;
+use std::path::PathBuf;
 
 pub(crate) async fn initialize() -> Result<(), Box<dyn std::error::Error>> {
   let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/temp_voice.json");
@@ -15,9 +14,7 @@ pub(crate) async fn initialize() -> Result<(), Box<dyn std::error::Error>> {
     repository::insert_trigger_voice(trigger_voice, category).await;
   }
 
-  repository::init_redis().await?;
-
-  tracing::info!("TempVoice initialized");
+  tracing::info!("Temp voice initialized");
 
   Ok(())
 }

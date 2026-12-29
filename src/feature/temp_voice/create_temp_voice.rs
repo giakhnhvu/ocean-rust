@@ -1,7 +1,6 @@
+use super::repository;
 use serenity::all::{ChannelId, ChannelType, Context, CreateChannel, VoiceState};
 use tracing::{error, warn};
-
-use super::repository;
 
 pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
   let (Some(guild_id), Some(trigger_id)) = (&new.guild_id, &new.channel_id) else {
