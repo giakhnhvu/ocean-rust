@@ -1,4 +1,5 @@
 mod commands;
+pub(crate) use commands::bitrate;
 pub(crate) use commands::name;
 
 mod create_temp_voice;
