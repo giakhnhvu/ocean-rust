@@ -1,4 +1,4 @@
-use crate::feature::temp_voice::{bitrate, name};
+use crate::feature::temp_voice::{bitrate, limit, name};
 use serenity::all::{Context, Message};
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -28,6 +28,7 @@ pub(in crate::discord) async fn parser(ctx: &Context, message: &Message) {
   match command.to_lowercase().as_str() {
     "b" | "bitrate" => bitrate(ctx, message, prefix, &args).await,
     "n" | "name" => name(ctx, message, prefix, &args).await,
+    "l" | "limit" => limit(ctx, message, prefix, &args).await,
     _ => {}
   }
 }
