@@ -28,7 +28,7 @@ pub(crate) async fn kick(ctx: &Context, message: &Message, prefix: &str, args: &
               ))
               .colour(Colour::from_rgb(251, 235, 218)),
           )
-          .allowed_mentions(CreateAllowedMentions::new().users([message.author.id]))
+          .allowed_mentions(CreateAllowedMentions::new().replied_user(true))
           .reference_message(message),
       )
       .await

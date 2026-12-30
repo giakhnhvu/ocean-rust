@@ -1,8 +1,5 @@
 mod commands;
-pub(crate) use commands::bitrate;
-pub(crate) use commands::kick;
-pub(crate) use commands::limit;
-pub(crate) use commands::name;
+pub(crate) use commands::execute;
 
 mod create_temp_voice;
 use create_temp_voice::create_temp_voice;
