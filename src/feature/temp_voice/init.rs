@@ -1,5 +1,5 @@
 use super::repository;
-use crate::common::json::load;
+use crate::common::load;
 use std::collections::HashMap;
 use std::path::PathBuf;
 

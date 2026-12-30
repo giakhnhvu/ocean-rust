@@ -1,5 +1,5 @@
 use super::parser::insert_prefix;
-use crate::common::json::load;
+use crate::common::load;
 use std::collections::HashSet;
 use std::path::PathBuf;
 

@@ -11,7 +11,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     Err(e) => return Err(e.into()),
   }
 
-  let _guard = common::logger::init_logger();
+  let _guard = common::init_logger();
 
   discord::commands::initialize().await?;
 

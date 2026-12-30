@@ -39,33 +39,33 @@ pub(crate) async fn bitrate(ctx: &Context, message: &Message, prefix: &str, args
     return;
   };
 
-  match channel_id
+  if let Err(error) = channel_id
     .edit(
       &ctx.http,
       EditChannel::new().bitrate(1000 * u32::from(new_bitrate)),
     )
     .await
   {
-    Ok(_) => {
-      if let Err(error) = message
-        .channel_id
-        .send_message(
-          &ctx.http,
-          CreateMessage::new()
-            .embed(
-              CreateEmbed::new()
-                .description(format!(
-                  "> Đã đổi bitrate phòng thành: **{new_bitrate} kbps**"
-                ))
-                .colour(Colour::from_rgb(251, 235, 218)),
-            )
-            .reference_message(message),
+    error!(error = %error, "Failed to edit channel");
+    return;
+  };
+
+  if let Err(error) = message
+    .channel_id
+    .send_message(
+      &ctx.http,
+      CreateMessage::new()
+        .embed(
+          CreateEmbed::new()
+            .description(format!(
+              "> Đã đổi bitrate phòng thành: **{new_bitrate} kbps**"
+            ))
+            .colour(Colour::from_rgb(251, 235, 218)),
         )
-        .await
-      {
-        error!(error = %error, "Failed to send message");
-      };
-    }
-    Err(error) => error!(error = %error, "Failed to edit channel"),
-  }
+        .reference_message(message),
+    )
+    .await
+  {
+    error!(error = %error, "Failed to send message");
+  };
 }

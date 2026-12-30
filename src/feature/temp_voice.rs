@@ -1,5 +1,6 @@
 mod commands;
 pub(crate) use commands::bitrate;
+pub(crate) use commands::kick;
 pub(crate) use commands::limit;
 pub(crate) use commands::name;
 
