@@ -13,7 +13,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
   let _guard = common::init_logger();
 
-  discord::commands::initialize().await?;
+  discord::command::initialize().await?;
 
   tokio::join!(
     database::create_postgres_pool(),

@@ -1,4 +1,4 @@
-use super::super::commands::parser;
+use super::super::command::parser;
 use serenity::all::{Context, Message, MessageType};
 
 pub(in crate::discord) async fn message(ctx: &Context, message: &Message) {

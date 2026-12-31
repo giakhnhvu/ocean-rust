@@ -1,3 +1,4 @@
+use super::avatar;
 use crate::feature::temp_voice;
 use serenity::all::{Context, Message};
 use std::collections::HashSet;
@@ -26,6 +27,7 @@ pub(in crate::discord) async fn parser(ctx: &Context, message: &Message) {
   }
 
   match command.to_lowercase().as_str() {
+    "av" | "avatar" => avatar(ctx, message, &args).await,
     _ => {
       tokio::join!(temp_voice::execute(ctx, message, prefix, command, &args),);
     }

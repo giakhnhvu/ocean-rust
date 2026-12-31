@@ -5,7 +5,7 @@ use serenity::all::{
 };
 use tracing::error;
 
-pub(crate) async fn kick(ctx: &Context, message: &Message, prefix: &str, args: &[&str]) {
+pub(super) async fn kick(ctx: &Context, message: &Message, prefix: &str, args: &[&str]) {
   let Some(target_id) = args
     .first()
     .map(|id| id.chars().filter(char::is_ascii_digit).collect::<String>())

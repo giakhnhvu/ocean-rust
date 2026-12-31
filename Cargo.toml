@@ -5,8 +5,18 @@ edition = "2024"
 
 [dependencies]
 dotenvy = "0.15.7"
-redis = { version = "1", features = [ "tokio-comp" ] }
-serde = { version = "1.0.230", features = ["derive"] }
+redis = {
+    version = "1",
+    features = [
+        "tokio-comp"
+    ]
+}
+serde = {
+    version = "1.0.230",
+    features = [
+        "derive"
+    ]
+}
 serde_json = "1.0.157"
 serenity = {
     version = "0.12.5",
@@ -16,28 +26,47 @@ serenity = {
         "cache",
         "chrono",
         "client",
+        "collector",
         "framework",
         "gateway",
         "http",
         "model",
+        "native_tls_backend",
         "standard_framework",
         "utils",
-        "native_tls_backend",
     ],
 }
 sqlx = {
     version = "0.9.1",
     features = [
-        "runtime-tokio",
-        "tls-rustls-ring-webpki",
         "postgres",
         "macros",
-        "migrate"
+        "migrate",
+        "postgres",
+        "runtime-tokio",
+        "tls-rustls-ring-webpki",
     ]
 }
 thiserror = "2.0.24"
-tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }
+tokio = {
+    version = "1.55.0",
+    features = [
+        "macros",
+        "rt-multi-thread"
+    ]
+}
 tracing = "0.1.45"
 tracing-appender = "0.2.6"
-tracing-rolling-file = { version = "0.1.3", features = ["non-blocking"] }
-tracing-subscriber = { version = "0.3.24", features = ["env-filter", "chrono"] }
+tracing-rolling-file = {
+    version = "0.1.3",
+    features = [
+        "non-blocking"
+    ]
+}
+tracing-subscriber = {
+    version = "0.3.24",
+    features = [
+        "env-filter",
+        "chrono"
+    ]
+}

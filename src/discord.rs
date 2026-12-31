@@ -1,3 +1,3 @@
 pub(super) mod client;
-pub(super) mod commands;
-mod events;
+pub(super) mod command;
+mod event;

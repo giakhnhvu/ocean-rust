@@ -2,7 +2,7 @@ use super::super::verify_ownership;
 use serenity::all::{Colour, Context, CreateEmbed, CreateMessage, EditChannel, Message};
 use tracing::error;
 
-pub(crate) async fn limit(ctx: &Context, message: &Message, prefix: &str, args: &[&str]) {
+pub(super) async fn limit(ctx: &Context, message: &Message, prefix: &str, args: &[&str]) {
   let Some(new_limit) = args
     .first()
     .and_then(|arg| arg.parse::<u16>().ok())

@@ -1,6 +1,6 @@
-use super::events;
+use super::event;
 use serenity::all::{
-  Client, Context, EventHandler, GatewayIntents, GuildChannel, Message, VoiceState,
+  Client, Context, EventHandler, GatewayIntents, GuildChannel, Message, VoiceState, Ready
 };
 use serenity::async_trait;
 use std::env;
@@ -10,15 +10,19 @@ struct Handler;
 #[async_trait]
 impl EventHandler for Handler {
   async fn channel_delete(&self, _: Context, channel: GuildChannel, _: Option<Vec<Message>>) {
-    events::channel_delete(&channel).await;
+    event::channel_delete(&channel).await;
   }
 
   async fn message(&self, ctx: Context, msg: Message) {
-    events::message(&ctx, &msg).await;
+    event::message(&ctx, &msg).await;
+  }
+
+  async fn ready(&self, ctx: Context, ready: Ready) {
+    event::ready(&ctx, &ready);
   }
 
   async fn voice_state_update(&self, ctx: Context, old: Option<VoiceState>, new: VoiceState) {
-    events::voice_state_update(&ctx, old.as_ref(), &new).await;
+    event::voice_state_update(&ctx, old.as_ref(), &new).await;
   }
 }
 

@@ -2,7 +2,7 @@ use super::super::{repository::set_voice_pref, verify_ownership};
 use serenity::all::{Colour, Context, CreateEmbed, CreateMessage, EditChannel, Message};
 use tracing::error;
 
-pub(crate) async fn name(ctx: &Context, message: &Message, prefix: &str, args: &[&str]) {
+pub(super) async fn name(ctx: &Context, message: &Message, prefix: &str, args: &[&str]) {
   let new_name = args.join(" ");
   if new_name.is_empty() || new_name.chars().count() > 100 {
     if let Err(error) = message
