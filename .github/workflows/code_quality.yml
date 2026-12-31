@@ -87,6 +87,13 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Cache Rust dependencies and tools
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: audit
+          cache-directories: |
+            ~/.cargo/bin
+
       - name: Install cargo-audit
         run: cargo install cargo-audit
 
