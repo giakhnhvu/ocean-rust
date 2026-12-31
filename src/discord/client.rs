@@ -1,6 +1,6 @@
 use super::event;
 use serenity::all::{
-  Client, Context, EventHandler, GatewayIntents, GuildChannel, Message, VoiceState, Ready
+  Client, Context, EventHandler, GatewayIntents, GuildChannel, Message, Ready, VoiceState,
 };
 use serenity::async_trait;
 use std::env;

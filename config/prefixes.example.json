@@ -1,5 +1,4 @@
 [
-  "prefix1",
-  "prefix2",
-  "prefix+n"
+  "prefix_as_string",
+  "as_many_prefixes_if_you_want_but_I_recommended_not_to_exceed_3"
 ]

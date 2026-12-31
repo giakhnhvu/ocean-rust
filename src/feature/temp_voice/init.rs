@@ -11,7 +11,7 @@ pub(crate) async fn initialize() -> Result<(), Box<dyn std::error::Error>> {
   for (trigger_voice, category) in trigger_voices {
     let trigger_voice = trigger_voice.parse::<u64>()?;
 
-    repository::insert_trigger_voice(trigger_voice, category).await;
+    repository::insert_trigger_voice(trigger_voice, category);
   }
 
   tracing::info!("Temp voice initialized");

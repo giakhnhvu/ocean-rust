@@ -13,14 +13,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
   let _guard = common::init_logger();
 
-  discord::command::initialize().await?;
-
   tokio::join!(
     database::create_postgres_pool(),
     database::create_redis_client()
   );
 
-  feature::temp_voice::initialize().await?;
+  let (access_control, discord, temp_voice) = tokio::join!(
+    feature::access_control::initialize(),
+    discord::command::initialize(),
+    feature::temp_voice::initialize(),
+  );
+
+  for result in [access_control, discord, temp_voice] {
+    if let Err(error) = result {
+      tracing::error!(error = %error, "Initialization failed");
+      std::process::exit(1);
+    }
+  }
 
   if let Err(error) = discord::client::connect().await {
     tracing::error!(error = %error, "Discord client stopped");

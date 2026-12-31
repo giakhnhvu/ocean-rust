@@ -1,0 +1,14 @@
+{
+  "role": {
+    "role_id_as_string": "weight_as_u8",
+    "min_weight": 0,
+    "max_weight": 255,
+    "default_weight_if_not_specified": 0
+  },
+  "command": {
+    "command_name_as_string": "weight_as_u8",
+    "min_weight": 0,
+    "max_weight": 255,
+    "default_weight_if_not_specified": 0
+  }
+}

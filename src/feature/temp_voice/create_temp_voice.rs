@@ -7,7 +7,7 @@ pub(super) async fn create_temp_voice(ctx: &Context, new: &VoiceState) {
     return;
   };
 
-  let Some(category_id) = repository::get_trigger_voice(trigger_id).await else {
+  let Some(category_id) = repository::get_trigger_voice(trigger_id) else {
     return;
   };
 

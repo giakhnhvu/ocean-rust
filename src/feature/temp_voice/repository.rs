@@ -1,27 +1,32 @@
 use crate::database::{get_postgres_pool, get_redis_client};
 use redis::AsyncCommands;
 use serenity::all::{ChannelId, UserId};
-use std::{collections::HashMap, sync::LazyLock};
-use tokio::sync::RwLock;
+use std::{
+  collections::HashMap,
+  sync::{LazyLock, RwLock},
+};
 use tracing::warn;
 
 static TRIGGER_VOICES: LazyLock<RwLock<HashMap<u64, u64>>> =
   LazyLock::new(|| RwLock::new(HashMap::new()));
 
-pub(super) async fn insert_trigger_voice(trigger_voice: u64, category: u64) {
-  TRIGGER_VOICES.write().await.insert(trigger_voice, category);
+pub(super) fn insert_trigger_voice(trigger_voice: u64, category: u64) {
+  TRIGGER_VOICES
+    .write()
+    .unwrap()
+    .insert(trigger_voice, category);
 }
 
-pub(super) async fn get_trigger_voice(trigger_voice: &ChannelId) -> Option<u64> {
+pub(super) fn get_trigger_voice(trigger_voice: &ChannelId) -> Option<u64> {
   TRIGGER_VOICES
     .read()
-    .await
+    .unwrap()
     .get(&trigger_voice.get())
     .copied()
 }
 
-pub(super) async fn remove_trigger_voice(trigger_voice: &u64) {
-  TRIGGER_VOICES.write().await.remove(trigger_voice);
+pub(super) fn remove_trigger_voice(trigger_voice: &u64) {
+  TRIGGER_VOICES.write().unwrap().remove(trigger_voice);
 }
 
 pub(super) async fn set_voice_pref(user_id: &UserId, name: &str) {
