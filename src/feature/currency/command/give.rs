@@ -16,10 +16,11 @@ async fn give_guide(ctx: &Context, prefix: &str, message: &Message) {
             .description(format!(
               "> **Cách dùng:** `{prefix} {{g/give}} {{thành viên}} {{số lượng}}`\n\
               - Ví dụ:\n\
-              > `{prefix} g` 1513994973325033633 100\n\
-              > `{prefix} give` <@1513994973325033633>\n\
-              > Thành viên <@1513994973325033633> sẽ nhận đc 100 currency.\n\
+              > `{prefix} g` 1513994973325033633 500\n\
+              > `{prefix} give` <@1513994973325033633> 500\n\
+              > Thành viên <@1513994973325033633> sẽ nhận đc 500 currency.\n\
               - Lưu ý:\n\
+              > Giao dịch phải từ tối thiểu 100 currency.\n\
               > Không thể chuyển khoản cho chính bản thân."
             ))
             .colour(Colour::from_rgb(251, 235, 218)),
@@ -73,6 +74,28 @@ async fn insufficient_balance(ctx: &Context, message: &Message) {
   };
 }
 
+async fn transfer_success(ctx: &Context, message: &Message, target_id: UserId, amount: i64) {
+  if let Err(error) = message
+    .channel_id
+    .send_message(
+      &ctx.http,
+      CreateMessage::new()
+        .embed(
+          CreateEmbed::new()
+            .description(format!(
+              "Đã chuyển thành công {amount} currency cho <@{target_id}>."
+            ))
+            .colour(Colour::from_rgb(251, 235, 218)),
+        )
+        .allowed_mentions(CreateAllowedMentions::new().replied_user(true))
+        .reference_message(message),
+    )
+    .await
+  {
+    error!(error = %error, "Failed to send message");
+  };
+}
+
 pub(super) async fn give(ctx: &Context, message: &Message, prefix: &str, args: &[&str]) {
   let (Some(target_id), Some(amount)) = (
     args
@@ -83,7 +106,7 @@ pub(super) async fn give(ctx: &Context, message: &Message, prefix: &str, args: &
     args
       .get(1)
       .and_then(|amount| amount.parse::<i64>().ok())
-      .filter(|amount| *amount > 0),
+      .filter(|amount| *amount >= 100),
   ) else {
     give_guide(ctx, prefix, message).await;
     return;
@@ -94,7 +117,9 @@ pub(super) async fn give(ctx: &Context, message: &Message, prefix: &str, args: &
     return;
   }
 
-  if !transfer(&message.author.id, &target_id, amount).await {
+  if transfer(&message.author.id, &target_id, amount).await {
+    transfer_success(ctx, message, target_id, amount).await;
+  } else {
     insufficient_balance(ctx, message).await;
   }
 }
