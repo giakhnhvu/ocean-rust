@@ -86,12 +86,12 @@ pub(super) async fn get_currency(user_id: &UserId) -> i128 {
   };
 
   let amount =
-    match sqlx::query_scalar::<_, BigDecimal>("SELECT amount FROM currency WHERE user_id = $1")
+    match sqlx::query_scalar::<_, String>("SELECT amount::text FROM currency WHERE user_id = $1")
       .bind(user_id.get() as i64)
       .fetch_optional(postgres)
       .await
     {
-      Ok(Some(amount)) => match amount.to_string().parse::<i128>() {
+      Ok(Some(amount)) => match amount.parse::<i128>() {
         Ok(amount) => amount,
         Err(error) => {
           warn!(user_id = %user_id, error = %error, "Invalid currency value in PostgreSQL");

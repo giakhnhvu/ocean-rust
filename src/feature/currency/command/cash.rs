@@ -31,9 +31,9 @@ pub(super) async fn cash(ctx: &Context, message: &Message, args: &[&str]) {
         .embed(
           CreateEmbed::new()
             .description(format!(
-              "> Số dư hiện có: {} {:?}",
+              "> Số dư hiện có: **{}** {}",
               amount,
-              get_currency_config("icon")
+              get_currency_config("icon").unwrap_or_default()
             ))
             .colour(Colour::from_rgb(251, 235, 218)),
         )

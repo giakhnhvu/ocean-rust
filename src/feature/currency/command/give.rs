@@ -6,7 +6,7 @@ use serenity::all::{
 use tracing::error;
 
 async fn give_guide(ctx: &Context, prefix: &str, message: &Message) {
-  let currency_icon = get_currency_config("icon");
+  let currency_icon = get_currency_config("icon").unwrap_or_default();
 
   if let Err(error) = message
     .channel_id
@@ -20,9 +20,9 @@ async fn give_guide(ctx: &Context, prefix: &str, message: &Message) {
               - Ví dụ:\n\
               > `{prefix} g` 1513994973325033633 500\n\
               > `{prefix} give` <@1513994973325033633> 500\n\
-              > Thành viên <@1513994973325033633> sẽ nhận đc 500 {:?}.\n\
+              > Thành viên <@1513994973325033633> sẽ nhận đc 500 {}.\n\
               - Lưu ý:\n\
-              > Giao dịch phải từ tối thiểu 100 {:?}.\n\
+              > Giao dịch phải từ tối thiểu 100 {}.\n\
               > Không thể chuyển khoản cho chính bản thân.",
               currency_icon, currency_icon
             ))
@@ -78,6 +78,8 @@ async fn insufficient_balance(ctx: &Context, message: &Message) {
 }
 
 async fn transfer_success(ctx: &Context, message: &Message, target_id: UserId, amount: i128) {
+  let currency_icon = get_currency_config("icon").unwrap_or_default();
+
   if let Err(error) = message
     .channel_id
     .send_message(
@@ -86,7 +88,7 @@ async fn transfer_success(ctx: &Context, message: &Message, target_id: UserId, a
         .embed(
           CreateEmbed::new()
             .description(format!(
-              "Đã chuyển thành công {amount} currency cho <@{target_id}>."
+              "Đã chuyển thành công **{amount}** {currency_icon} cho <@{target_id}>."
             ))
             .colour(Colour::from_rgb(251, 235, 218)),
         )
