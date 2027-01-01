@@ -18,13 +18,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     database::create_redis_client()
   );
 
-  let (access_control, discord, temp_voice) = tokio::join!(
-    feature::access_control::initialize(),
-    discord::command::initialize(),
-    feature::temp_voice::initialize(),
+  let (discord, access_control, currency, temp_voice) = tokio::join!(
+    discord::command::init(),
+    feature::access_control::init(),
+    feature::currency::init(),
+    feature::temp_voice::init(),
   );
 
-  for result in [access_control, discord, temp_voice] {
+  for result in [discord, access_control, currency, temp_voice] {
     if let Err(error) = result {
       tracing::error!(error = %error, "Initialization failed");
       std::process::exit(1);

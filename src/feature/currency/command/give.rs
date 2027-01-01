@@ -1,4 +1,4 @@
-use super::super::repository::transfer;
+use super::super::{config::get_currency_config, repository::transfer};
 use crate::common::verify_snowflake;
 use serenity::all::{
   Colour, Context, CreateAllowedMentions, CreateEmbed, CreateMessage, Message, UserId,
@@ -6,6 +6,8 @@ use serenity::all::{
 use tracing::error;
 
 async fn give_guide(ctx: &Context, prefix: &str, message: &Message) {
+  let currency_icon = get_currency_config("icon");
+
   if let Err(error) = message
     .channel_id
     .send_message(
@@ -18,10 +20,11 @@ async fn give_guide(ctx: &Context, prefix: &str, message: &Message) {
               - Ví dụ:\n\
               > `{prefix} g` 1513994973325033633 500\n\
               > `{prefix} give` <@1513994973325033633> 500\n\
-              > Thành viên <@1513994973325033633> sẽ nhận đc 500 currency.\n\
+              > Thành viên <@1513994973325033633> sẽ nhận đc 500 {:?}.\n\
               - Lưu ý:\n\
-              > Giao dịch phải từ tối thiểu 100 currency.\n\
-              > Không thể chuyển khoản cho chính bản thân."
+              > Giao dịch phải từ tối thiểu 100 {:?}.\n\
+              > Không thể chuyển khoản cho chính bản thân.",
+              currency_icon, currency_icon
             ))
             .colour(Colour::from_rgb(251, 235, 218)),
         )

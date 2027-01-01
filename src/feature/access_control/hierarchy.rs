@@ -18,10 +18,6 @@ pub(super) fn get_role_weight(role_id: &RoleId) -> u8 {
     .unwrap_or(0)
 }
 
-pub(super) fn remove_role_weight(role_id: &RoleId) {
-  ROLE_WEIGHTS.write().unwrap().remove(role_id);
-}
-
 static COMMAND_WEIGHTS: LazyLock<RwLock<HashMap<String, u8>>> =
   LazyLock::new(|| RwLock::new(HashMap::new()));
 
@@ -36,8 +32,4 @@ pub(super) fn get_command_weight(command: &str) -> u8 {
     .get(command)
     .copied()
     .unwrap_or(0)
-}
-
-pub(super) fn remove_command_weight(command_name: &str) {
-  COMMAND_WEIGHTS.write().unwrap().remove(command_name);
 }

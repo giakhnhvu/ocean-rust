@@ -1,4 +1,4 @@
-use super::super::repository;
+use super::super::{config::get_currency_config, repository::get_currency};
 use crate::{common::verify_snowflake, feature::access_control::verify_access};
 use serenity::all::{
   Colour, Context, CreateAllowedMentions, CreateEmbed, CreateMessage, Message, UserId,
@@ -21,7 +21,7 @@ pub(super) async fn cash(ctx: &Context, message: &Message, args: &[&str]) {
     message.author.id
   };
 
-  let amount = repository::get_currency(&target_id).await;
+  let amount = get_currency(&target_id).await;
 
   if let Err(error) = message
     .channel_id
@@ -30,7 +30,11 @@ pub(super) async fn cash(ctx: &Context, message: &Message, args: &[&str]) {
       CreateMessage::new()
         .embed(
           CreateEmbed::new()
-            .description(format!("> Số dư hiện có: {}", amount))
+            .description(format!(
+              "> Số dư hiện có: {} {:?}",
+              amount,
+              get_currency_config("icon")
+            ))
             .colour(Colour::from_rgb(251, 235, 218)),
         )
         .allowed_mentions(CreateAllowedMentions::new().replied_user(true))

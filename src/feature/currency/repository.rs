@@ -172,23 +172,27 @@ pub(super) async fn transfer(sender: &UserId, receiver: &UserId, amount: i128) -
   };
 
   if transferred && let Some(client) = get_redis_client() {
-    match client.get_multiplexed_async_connection().await {
-      Ok(mut redis) => {
-        let keys = [format!("currency:{sender}"), format!("currency:{receiver}")];
-        if let Err(error) = redis.del::<_, ()>(&keys[..]).await {
-          warn!(
-            user_id = %sender,
-            error = %error,
-            "Failed to invalidate currency cache after transfer"
-          );
+    let keys = [format!("currency:{sender}"), format!("currency:{receiver}")];
+    let user_id = sender.get();
+
+    tokio::spawn(async move {
+      match client.get_multiplexed_async_connection().await {
+        Ok(mut redis) => {
+          if let Err(error) = redis.del::<_, ()>(&keys[..]).await {
+            warn!(
+              user_id,
+              error = %error,
+              "Failed to invalidate currency cache after transfer"
+            );
+          }
         }
+        Err(error) => warn!(
+          user_id,
+          error = %error,
+          "Failed to connect to Redis after transfer"
+        ),
       }
-      Err(error) => warn!(
-        user_id = %sender,
-        error = %error,
-        "Failed to connect to Redis after transfer"
-      ),
-    }
+    });
   }
 
   transferred

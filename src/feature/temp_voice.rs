@@ -12,7 +12,7 @@ pub(crate) use event::temp_voice_cd;
 pub(crate) use event::temp_voice_vsu;
 
 mod init;
-pub(crate) use init::initialize;
+pub(crate) use init::init;
 
 mod repository;
 use repository::get_temp_voice;

@@ -3,7 +3,7 @@ use crate::common::load;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-pub(crate) async fn initialize() -> Result<(), Box<dyn std::error::Error>> {
+pub(crate) async fn init() -> Result<(), Box<dyn std::error::Error>> {
   let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/temp_voice.json");
 
   let trigger_voices: HashMap<String, u64> = load(path)?;

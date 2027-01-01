@@ -1,29 +1,25 @@
-use std::env;
-use tracing_appender::non_blocking::WorkerGuard;
-use tracing_rolling_file::RollingFileAppenderBase;
 use tracing_subscriber::{
   filter::{EnvFilter, LevelFilter},
-  fmt::{layer, time::ChronoLocal},
+  fmt::{layer, time},
   layer::{Layer, SubscriberExt},
-  registry,
   util::SubscriberInitExt,
 };
 
-pub(crate) fn init_logger() -> WorkerGuard {
+pub(crate) fn init_logger() -> tracing_appender::non_blocking::WorkerGuard {
   let default_level = if cfg!(debug_assertions) {
     "debug"
   } else {
     "info"
   };
 
-  let level = env::var("LOG_LEVEL")
+  let level = std::env::var("LOG_LEVEL")
     .ok()
     .filter(|level| !level.trim().is_empty())
     .unwrap_or_else(|| default_level.to_string());
 
   let filter = EnvFilter::try_new(level).unwrap_or_else(|_| EnvFilter::new(default_level));
 
-  let file_appender = RollingFileAppenderBase::builder()
+  let file_appender = tracing_rolling_file::RollingFileAppenderBase::builder()
     .filename("error.log".to_string())
     .max_filecount(5)
     .condition_max_file_size(5 * 1024 * 1024)
@@ -32,7 +28,7 @@ pub(crate) fn init_logger() -> WorkerGuard {
 
   let (file_writer, guard) = file_appender.get_non_blocking_appender();
 
-  let timer = ChronoLocal::new("%Y-%m-%dT%H:%M:%S%.3f".to_string());
+  let timer = time::ChronoLocal::new("%Y-%m-%dT%H:%M:%S%.3f".to_string());
 
   let console_layer = layer()
     .with_timer(timer.clone())
@@ -46,7 +42,7 @@ pub(crate) fn init_logger() -> WorkerGuard {
     .with_writer(file_writer)
     .with_filter(LevelFilter::ERROR);
 
-  registry()
+  tracing_subscriber::registry()
     .with(filter)
     .with(console_layer)
     .with(file_layer)

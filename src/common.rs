@@ -5,4 +5,4 @@ mod logger;
 pub(crate) use logger::init_logger;
 
 mod verify_snowflake;
-pub(crate) use verify_snowflake::verify_snowflake;
+pub(super) use verify_snowflake::verify_snowflake;
