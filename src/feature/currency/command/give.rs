@@ -74,7 +74,7 @@ async fn insufficient_balance(ctx: &Context, message: &Message) {
   };
 }
 
-async fn transfer_success(ctx: &Context, message: &Message, target_id: UserId, amount: i64) {
+async fn transfer_success(ctx: &Context, message: &Message, target_id: UserId, amount: i128) {
   if let Err(error) = message
     .channel_id
     .send_message(
@@ -105,7 +105,7 @@ pub(super) async fn give(ctx: &Context, message: &Message, prefix: &str, args: &
       .and_then(|id| id.parse::<UserId>().ok()),
     args
       .get(1)
-      .and_then(|amount| amount.parse::<i64>().ok())
+      .and_then(|amount| amount.parse::<i128>().ok())
       .filter(|amount| *amount >= 100),
   ) else {
     give_guide(ctx, prefix, message).await;
@@ -117,9 +117,10 @@ pub(super) async fn give(ctx: &Context, message: &Message, prefix: &str, args: &
     return;
   }
 
-  if transfer(&message.author.id, &target_id, amount).await {
-    transfer_success(ctx, message, target_id, amount).await;
-  } else {
+  if !transfer(&message.author.id, &target_id, amount).await {
     insufficient_balance(ctx, message).await;
+    return;
   }
+
+  transfer_success(ctx, message, target_id, amount).await;
 }

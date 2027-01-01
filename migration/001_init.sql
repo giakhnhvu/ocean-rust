@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS currency
 (
     user_id BIGINT NOT NULL PRIMARY KEY,
-    amount  BIGINT NOT NULL DEFAULT 0
+    amount  NUMERIC(39, 0) NOT NULL DEFAULT 0
         CHECK ( amount >= 0 )
 );
 
