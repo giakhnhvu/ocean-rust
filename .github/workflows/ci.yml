@@ -12,12 +12,13 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: giakhnhvu/ocean-rust
 
 jobs:
-  build-and-publish:
-    name: Build and publish Docker image
-    runs-on: ubuntu-latest
+  build-amd64:
+    name: Build and publish AMD64 image
+    runs-on: ubuntu-26.04
+    env:
+      IMAGE_NAME: giakhnhvu/ocean-rust-amd64
 
     steps:
       - name: Initialize SHA-256 Git repository
@@ -56,8 +57,59 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
+          platforms: linux/amd64
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=build-amd64
+          cache-to: type=gha,mode=max,scope=build-amd64
+
+  build-arm64:
+    name: Build and publish ARM64 image
+    runs-on: ubuntu-26.04-arm
+    env:
+      IMAGE_NAME: giakhnhvu/ocean-rust-arm64
+
+    steps:
+      - name: Initialize SHA-256 Git repository
+        run: git init --object-format=sha256 "$GITHUB_WORKSPACE"
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Clear Docker Hub credentials
+        run: docker logout docker.io || true
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=sha
+
+      - name: Build and publish
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/arm64
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=build-arm64
+          cache-to: type=gha,mode=max,scope=build-arm64
